@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | FitConnect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-layout">
+
+    <!-- ============================  SIDEBAR  ============================ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo"><i class="fas fa-bolt"></i> FitConnect</div>
+        <nav id="sidebar-nav" style="flex:1;overflow-y:auto"></nav>
+        <div class="sidebar-footer" id="sidebar-footer"></div>
+    </aside>
+
+    <!-- ============================  MAIN  ============================ -->
+    <div class="main-content" id="main-content">
+        <div class="page-loader"><div class="spinner"></div><p>Cargando…</p></div>
+    </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/pages/home.js"></script>
+<script src="assets/js/pages/trainers.js"></script>
+<script src="assets/js/pages/bookings.js"></script>
+<script src="assets/js/pages/stats.js"></script>
+<script src="assets/js/pages/messages.js"></script>
+<script src="assets/js/pages/profile.js"></script>
+<script src="assets/js/pages/trainer-profile.js"></script>
+<script src="assets/js/pages/clients.js"></script>
+<script src="assets/js/pages/admin.js"></script>
+<script>
+// ============================================================
+// GLOBAL STATE
+// ============================================================
+let currentUser = null;
+let currentPage = 'home';
+if (!API.getToken()) window.location.href = 'login.html';
+
+// ============================================================
+// ROLE NAVIGATION CONFIG
+// Each role defines its sidebar sections independently
+// ============================================================
+const NAV_CONFIG = {
+    client: [
+        { section: 'Principal' },
+        { page: 'home',     icon: 'fas fa-th-large',      label: 'Inicio' },
+        { page: 'trainers', icon: 'fas fa-users',          label: 'Entrenadores' },
+        { page: 'bookings', icon: 'fas fa-calendar-alt',   label: 'Mis Reservas' },
+        { section: 'Comunicación' },
+        { page: 'messages', icon: 'fas fa-comment-dots',   label: 'Mensajes', badge: 'msg' },
+        { section: 'Personal' },
+        { page: 'stats',    icon: 'fas fa-chart-bar',      label: 'Estadísticas' },
+        { page: 'profile',  icon: 'fas fa-user-circle',    label: 'Mi Perfil' },
+    ],
+    trainer: [
+        { section: 'Principal' },
+        { page: 'home',            icon: 'fas fa-th-large',      label: 'Inicio' },
+        { page: 'bookings',        icon: 'fas fa-calendar-check', label: 'Mis Sesiones' },
+        { page: 'clients',         icon: 'fas fa-user-friends',   label: 'Mis Clientes' },
+        { section: 'Comunicación' },
+        { page: 'messages',        icon: 'fas fa-comment-dots',   label: 'Mensajes', badge: 'msg' },
+        { section: 'Mi Negocio' },
+        { page: 'stats',           icon: 'fas fa-chart-bar',      label: 'Estadísticas' },
+        { page: 'trainer-profile', icon: 'fas fa-id-badge',       label: 'Mi Perfil Trainer' },
+        { page: 'profile',         icon: 'fas fa-user-circle',    label: 'Configuración' },
+    ],
+    admin: [
+        { section: 'Dashboard' },
+        { page: 'home',     icon: 'fas fa-th-large',      label: 'Inicio' },
+        { page: 'stats',    icon: 'fas fa-chart-line',    label: 'Estadísticas' },
+        { section: 'Gestión' },
+        { page: 'admin',    icon: 'fas fa-users-cog',     label: 'Usuarios' },
+        { page: 'trainers', icon: 'fas fa-id-badge',      label: 'Entrenadores' },
+        { page: 'bookings', icon: 'fas fa-calendar-alt',  label: 'Todas las Reservas' },
+        { section: 'Comunicación' },
+        { page: 'messages', icon: 'fas fa-comment-dots',  label: 'Mensajes', badge: 'msg' },
+        { section: 'Cuenta' },
+        { page: 'profile',  icon: 'fas fa-user-circle',   label: 'Mi Perfil' },
+    ],
+};
+
+// ============================================================
+// BUILD SIDEBAR
+// ============================================================
+function buildSidebar(user) {
+    const config = NAV_CONFIG[user.role] || NAV_CONFIG.client;
+    let html = '';
+    config.forEach(item => {
+        if (item.section) {
+            html += `<div class="sidebar-section">${item.section}</div><ul class="nav-links">`;
+        } else if (item.page) {
+            const badgeHtml = item.badge === 'msg' ? `<span class="badge" id="badge-messages" style="display:none">0</span>` : '';
+            html += `
+                <li class="nav-item">
+                    <a class="nav-link" data-page="${item.page}" onclick="navigate('${item.page}')">
+                        <i class="${item.icon}"></i> ${item.label} ${badgeHtml}
+                    </a>
+                </li>`;
+        }
+    });
+    // Close last ul if open
+    if (html.includes('<ul')) html += '</ul>';
+    document.getElementById('sidebar-nav').innerHTML = html;
+
+    // Footer
+    const roleLabel = { client: 'Cliente', trainer: 'Entrenador', admin: 'Administrador' }[user.role] || user.role;
+    document.getElementById('sidebar-footer').innerHTML = `
+        <div class="user-card" onclick="navigate('profile')">
+            ${renderAvatar(user.name, 38)}
+            <div class="info">
+                <div class="name">${user.name}</div>
+                <span class="role-badge">${roleLabel}</span>
+            </div>
+            <i class="fas fa-cog" style="color:var(--text-muted);font-size:.85rem"></i>
+        </div>
+        <div style="padding: 4px 12px 0;">
+            <button class="btn btn-ghost btn-sm btn-full" onclick="logout()" style="margin-top:6px;justify-content:flex-start;gap:10px;color:var(--error)">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+        </div>
+    `;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigate(page) {
+    // Guard: check if this page is accessible for the current role
+    const allowed = (NAV_CONFIG[currentUser?.role] || NAV_CONFIG.client)
+        .filter(i => i.page).map(i => i.page);
+
+    // Always allow home (fallback)
+    if (!allowed.includes(page)) {
+        page = 'home';
+    }
+
+    currentPage = page;
+    window.location.hash = page;
+
+    // Update active state
+    document.querySelectorAll('.nav-link').forEach(l => {
+        l.classList.toggle('active', l.dataset.page === page);
+    });
+
+    // Page renderers
+    const pages = {
+        home,
+        trainers,
+        bookings,
+        stats,
+        messages,
+        profile,
+        'trainer-profile': trainerProfile,
+        clients,
+        admin: adminPage,
+    };
+
+    const fn = pages[page];
+    if (fn) {
+        fn(document.getElementById('main-content'), currentUser);
+    } else {
+        document.getElementById('main-content').innerHTML = `
+            <div class="page-loader">
+                <i class="fas fa-tools" style="font-size:3rem;color:var(--text-muted)"></i>
+                <p style="color:var(--text-muted)">Módulo en construcción.</p>
+            </div>`;
+    }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+async function initApp() {
+    const res = await API.auth.me();
+    if (!res.success) { logout(); return; }
+    currentUser = res.data;
+
+    buildSidebar(currentUser);
+
+    // Load initial page from hash or default
+    const hash = window.location.hash.replace('#', '') || 'home';
+    navigate(hash);
+
+    // Poll unread message count every 30s
+    pollMessages();
+    setInterval(pollMessages, 30000);
+}
+
+async function pollMessages() {
+    const res = await API.messages.conversations();
+    if (!res.success) return;
+    const total = res.data.reduce((sum, c) => sum + parseInt(c.unread || 0), 0);
+    const badge = document.getElementById('badge-messages');
+    if (!badge) return;
+    if (total > 0) { badge.textContent = total; badge.style.display = 'inline'; }
+    else { badge.style.display = 'none'; }
+}
+
+function logout() {
+    API.clearAuth();
+    window.location.href = 'login.html';
+}
+
+initApp();
+</script>
+</body>
+</html>

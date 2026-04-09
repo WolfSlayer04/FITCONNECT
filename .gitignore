@@ -1,0 +1,25 @@
+# FitConnect Git Ignore
+# Bases de datos y locks
+*.sql
+!setup.sql
+*.sqlite
+
+# IDEs
+.vscode/
+.idea/
+.gemini/
+antigravity/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs & Temp
+*.log
+_debug.php
+_verify.sql
+temp/
+
+# Vendor (aunque no usamos composer por ahora)
+vendor/
+node_modules/

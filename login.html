@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitConnect – Entrena con los Mejores</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        body { display: flex; flex-direction: column; align-items: stretch; }
+        /* AUTH SPECIFIC */
+        .auth-page {
+            min-height: 100vh; display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* LEFT PANEL */
+        .auth-left {
+            background: linear-gradient(145deg, #0f1a04, #1a2e06);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 60px; position: relative; overflow: hidden;
+        }
+        .auth-left::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 30% 70%, rgba(195,255,0,.15), transparent 60%);
+        }
+        .auth-logo {
+            font-size: 2.5rem; font-weight: 800; color: var(--primary);
+            display: flex; align-items: center; gap: 12px; margin-bottom: 48px; z-index: 1;
+        }
+        .auth-hero h1   { font-size: 2.8rem; line-height: 1.15; font-weight: 800; z-index: 1; position: relative; }
+        .auth-hero span { color: var(--primary); }
+        .auth-hero p    { color: rgba(255,255,255,.6); margin-top: 16px; font-size: 1rem; line-height: 1.6; z-index: 1; position: relative; }
+
+        .feature-list { list-style: none; margin-top: 36px; z-index: 1; position: relative; }
+        .feature-list li {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 0; color: rgba(255,255,255,.8); font-size: .95rem;
+        }
+        .feature-list li i { color: var(--primary); width: 20px; text-align: center; }
+
+        /* RIGHT PANEL */
+        .auth-right {
+            display: flex; align-items: center; justify-content: center;
+            padding: 40px;
+        }
+        .auth-box { width: 100%; max-width: 420px; }
+        .auth-box h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; }
+        .auth-box .sub { color: var(--text-muted); margin-bottom: 32px; font-size: .95rem; }
+
+        .auth-tabs { display: flex; gap: 4px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px; margin-bottom: 28px; }
+        .auth-tab { flex: 1; padding: 9px; text-align: center; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--text-muted); transition: .2s; }
+        .auth-tab.active { background: var(--primary); color: #000; }
+
+        .error-msg { background: rgba(255,77,109,.1); border: 1px solid rgba(255,77,109,.3); color: var(--error); padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 16px; font-size: .88rem; display: none; }
+
+        .divider-line { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--text-muted); font-size: .8rem; }
+        .divider-line::before, .divider-line::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+        @media (max-width: 768px) {
+            .auth-page { grid-template-columns: 1fr; }
+            .auth-left { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-page">
+        <!-- Left Brand Panel -->
+        <div class="auth-left">
+            <div class="auth-logo"><i class="fas fa-bolt"></i> FitConnect</div>
+            <div class="auth-hero">
+                <h1>Alcanza tu<br><span>potencial máximo</span></h1>
+                <p>Conectamos a los mejores entrenadores con personas que quieren transformar su vida.</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check-circle"></i> Entrenadores verificados y certificados</li>
+                    <li><i class="fas fa-calendar-check"></i> Agenda sesiones en minutos</li>
+                    <li><i class="fas fa-chart-line"></i> Sigue tu progreso en cada etapa</li>
+                    <li><i class="fas fa-comments"></i> Chat directo con tu entrenador</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Right Auth Form -->
+        <div class="auth-right">
+            <div class="auth-box">
+                <h2>Bienvenido 👋</h2>
+                <p class="sub">Ingresa a tu cuenta para continuar</p>
+
+                <div class="auth-tabs">
+                    <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">Iniciar Sesión</div>
+                    <div class="auth-tab" id="tab-register" onclick="switchTab('register')">Registrarse</div>
+                </div>
+
+                <!-- Login Form -->
+                <div id="form-login">
+                    <div class="error-msg" id="login-error"></div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="login-email" class="form-control" placeholder="tu@email.com" value="alejandro@fitconnect.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" id="login-pass" class="form-control" placeholder="••••••••" value="password">
+                    </div>
+                    <button class="btn btn-primary btn-full" id="login-btn" onclick="doLogin()">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                    </button>
+
+                    <div class="divider-line">Cuentas de prueba</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button class="btn btn-outline btn-sm" onclick="fillCreds('alejandro@fitconnect.com','password')">👤 Cliente</button>
+                        <button class="btn btn-outline btn-sm" onclick="fillCreds('carlos@fitconnect.com','password')">🏋️ Entrenador</button>
+                        <button class="btn btn-outline btn-sm" onclick="fillCreds('admin@fitconnect.com','password')">🔑 Admin</button>
+                    </div>
+                </div>
+
+                <!-- Register Form -->
+                <div id="form-register" style="display:none">
+                    <div class="error-msg" id="reg-error"></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                        <div class="form-group">
+                            <label class="form-label">Nombre</label>
+                            <input type="text" id="reg-name" class="form-control" placeholder="Juan García">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Teléfono</label>
+                            <input type="tel" id="reg-phone" class="form-control" placeholder="+52 555-0000">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="reg-email" class="form-control" placeholder="tu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" id="reg-pass" class="form-control" placeholder="Mínimo 8 caracteres">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Soy un…</label>
+                        <select id="reg-role" class="form-control">
+                            <option value="client">Cliente – Quiero contratar entrenadores</option>
+                            <option value="trainer">Entrenador – Quiero ofrecer mis servicios</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-full" id="reg-btn" onclick="doRegister()">
+                        <i class="fas fa-user-plus"></i> Crear Cuenta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script>
+        // Redirect if already logged in
+        if (API.getToken()) window.location.href = 'dashboard.html';
+
+        function switchTab(tab) {
+            document.getElementById('form-login').style.display    = tab === 'login'    ? 'block' : 'none';
+            document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
+            document.getElementById('tab-login').classList.toggle('active',    tab === 'login');
+            document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+        }
+
+        function fillCreds(email, pass) {
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-pass').value  = pass;
+        }
+
+        async function doLogin() {
+            const btn = document.getElementById('login-btn');
+            const err = document.getElementById('login-error');
+            err.style.display = 'none';
+            btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Ingresando…';
+
+            const res = await API.auth.login({
+                email:    document.getElementById('login-email').value,
+                password: document.getElementById('login-pass').value,
+            });
+
+            if (res.success) {
+                API.setAuth(res.data.token, res.data.user);
+                window.location.href = 'dashboard.html';
+            } else {
+                err.textContent = res.message;
+                err.style.display = 'block';
+                btn.disabled = false; btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Iniciar Sesión';
+            }
+        }
+
+        async function doRegister() {
+            const btn = document.getElementById('reg-btn');
+            const err = document.getElementById('reg-error');
+            err.style.display = 'none';
+            btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Registrando…';
+
+            const res = await API.auth.register({
+                name:     document.getElementById('reg-name').value,
+                email:    document.getElementById('reg-email').value,
+                password: document.getElementById('reg-pass').value,
+                phone:    document.getElementById('reg-phone').value,
+                role:     document.getElementById('reg-role').value,
+            });
+
+            if (res.success) {
+                API.setAuth(res.data.token, {});
+                window.location.href = 'dashboard.html';
+            } else {
+                err.textContent = res.message;
+                err.style.display = 'block';
+                btn.disabled = false; btn.innerHTML = '<i class="fas fa-user-plus"></i> Crear Cuenta';
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const lv = document.getElementById('form-login');
+                if (lv.style.display !== 'none') doLogin();
+            }
+        });
+    </script>
+</body>
+</html>
